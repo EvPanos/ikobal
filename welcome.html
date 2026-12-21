@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IkoBal · La casa en equilibrio</title>
+<meta name="description" content="App gratis para que tu familia decida qué puede comprar sin romper el presupuesto. Privada, en español e inglés.">
+<meta property="og:title" content="IkoBal · La casa en equilibrio">
+<meta property="og:description" content="Decide qué comprar sin romper el presupuesto de tu familia. Gratis.">
+<meta property="og:image" content="https://evpanos.github.io/ikobal/icon-512.png">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+:root{--sun:#F2A23A;--coral:#E8643C;--cacao:#3A1F1A;--cream:#FFF6EA;--soft:#6B3F34;--line:#ecd9c6;--good:#2f7d4f;--warn:#b3641a;--bad:#b3341f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--cacao);font:17px/1.6 Nunito,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header.top{position:absolute;top:0;left:0;right:0;z-index:3}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--cream);text-decoration:none;font-weight:900;font-size:20px}
+.brand img{width:38px;height:38px}
+.lg{font:inherit;font-weight:700;background:none;color:var(--cream);border:1px solid rgba(255,246,234,.4);border-radius:10px;padding:6px 12px;cursor:pointer}
+.hero{background:var(--cacao);color:var(--cream);position:relative;overflow:hidden;padding:120px 0 290px}
+.hero:before{content:"";position:absolute;left:50%;bottom:-340px;width:600px;height:600px;margin-left:-300px;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 46%,rgba(242,162,58,.35) 47% 62%,rgba(232,100,60,.18) 63% 78%,transparent 79%)}
+.hero .wrap{position:relative;z-index:2;text-align:center}
+.hero h1{font-size:clamp(40px,8vw,76px);line-height:1.02;margin:0 0 18px;font-weight:900;letter-spacing:-.02em}
+.hero p.lead{font-size:clamp(18px,2.6vw,22px);max-width:34em;margin:0 auto 28px;color:#f3dcc4}
+.cta{display:inline-block;background:var(--sun);color:var(--cacao);font-weight:800;font-size:18px;padding:15px 30px;border-radius:14px;text-decoration:none;border:0;cursor:pointer}
+.cta:hover{background:#f7b455}
+.cta.alt{background:transparent;color:var(--cream);border:2px solid rgba(255,246,234,.5);margin-left:10px}
+.hero .free{margin-top:16px;font-size:15px;color:#e8c9a8}
+section{padding:70px 0}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 10px;font-weight:900;letter-spacing:-.01em}
+.sub{color:var(--soft);max-width:36em;margin:0 0 28px}
+.try{margin-top:-86px;position:relative;z-index:4;padding:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 18px 50px rgba(58,31,26,.18)}
+.try .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+.f label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px;color:var(--soft)}
+.f input{width:100%;font:inherit;font-size:20px;font-weight:700;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--cream);color:var(--cacao)}
+.f input:focus{outline:none;border-color:var(--coral)}
+.verdict{border-radius:16px;padding:22px;min-height:190px;display:flex;flex-direction:column;justify-content:center}
+.verdict b{font-size:26px;line-height:1.15;display:block;margin-bottom:6px}
+.v-good{background:#e4f3e9;color:#1c5b37}.v-warn{background:#fdf0dc;color:#7c470f}.v-bad{background:#fbe4dd;color:#8a2512}.v-idle{background:var(--cream);color:var(--soft)}
+.meter{height:12px;border-radius:8px;background:rgba(58,31,26,.12);margin-top:14px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:currentColor;border-radius:8px;transition:width .3s}
+.rule{font-size:14px;color:var(--soft);margin-top:14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.three h3{margin:0 0 6px;font-size:20px;font-weight:800}
+.three p{margin:0;color:var(--soft)}
+.three .ic{width:46px;height:46px;border-radius:14px;background:var(--cacao);display:grid;place-items:center;margin-bottom:12px}
+.band{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding-top:6px}
+.steps li:before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--coral);color:#fff;font-weight:900;margin-bottom:10px}
+.steps b{display:block;font-size:19px}.steps span{color:var(--soft)}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.phones .card{box-shadow:none}.phones h3{margin:0 0 8px}.phones ol{margin:0;padding-left:20px;color:var(--soft)}
+.privacy{background:var(--cacao);color:var(--cream)}.privacy .sub{color:#e8c9a8}.privacy a{color:var(--sun)}.privacy a.cta{color:var(--cacao)}
+footer{padding:30px 0;font-size:14px;color:var(--soft)}footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+.en{display:none}html[lang=en] .en{display:revert}html[lang=en] .es{display:none}
+@media(max-width:760px){.try .grid,.three,.steps,.phones{grid-template-columns:1fr}.cta.alt{margin:12px 0 0}.hero{padding:100px 0 270px}section{padding:52px 0}}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="welcome.html"><img src="logo.svg" alt="">IkoBal</a>
+  <button class="lg" id="lg" type="button" aria-label="Idioma / Language">ES · en</button>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <h1><span class="es">La casa<br>en equilibrio</span><span class="en">The home<br>in balance</span></h1>
+  <p class="lead"><span class="es">Antes de comprar algo grande, mira si tu familia puede pagarlo sin romper el mes. Gratis, privada y en tu idioma.</span><span class="en">Before you buy something big, see if your family can afford it without breaking the month. Free, private and in your language.</span></p>
+  <a class="cta" href="./"><span class="es">Crear mi cuenta gratis</span><span class="en">Create my free account</span></a>
+  <a class="cta alt" href="#probar"><span class="es">Probarlo ahora</span><span class="en">Try it now</span></a>
+  <div class="free"><span class="es">Sin tarjeta. Funciona en el celular y en el computador.</span><span class="en">No card needed. Works on phone and computer.</span></div>
+</div></div>
+
+<section class="try" id="probar"><div class="wrap"><div class="card"><div class="grid">
+  <div class="f">
+    <h2 style="font-size:24px;margin-bottom:4px"><span class="es">¿Puedo comprarlo?</span><span class="en">Can I buy it?</span></h2>
+    <div class="rule" style="margin:0 0 6px"><span class="es">La regla de IkoBal: se compra solo si, después de pagar todo el mes, te queda al menos el doble de lo que cuesta.</span><span class="en">The IkoBal rule: buy only if, after paying the whole month, you still have at least double the price left.</span></div>
+    <label for="cash"><span class="es">Dinero que te queda al final del mes</span><span class="en">Money left at the end of the month</span></label>
+    <input id="cash" inputmode="numeric" value="3.000.000" autocomplete="off">
+    <label for="price"><span class="es">Lo que quieres comprar cuesta</span><span class="en">What you want to buy costs</span></label>
+    <input id="price" inputmode="numeric" value="1.200.000" autocomplete="off">
+  </div>
+  <div id="v" class="verdict v-idle" role="status" aria-live="polite"></div>
+</div></div></div></section>
+
+<section><div class="wrap">
+  <h2><span class="es">Para decidir, no para llevar cuentas</span><span class="en">For deciding, not for bookkeeping</span></h2>
+  <p class="sub"><span class="es">IkoBal te dice en lenguaje simple cómo va el mes y qué puedes comprar hoy.</span><span class="en">IkoBal tells you in plain language how the month is going and what you can buy today.</span></p>
+  <div class="three">
+    <div><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2A23A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+      <h3><span class="es">Un veredicto claro</span><span class="en">A clear verdict</span></h3>
+      <p><span class="es">“Puedes”, “espera” o “no ahora”, con el motivo y cuánto te falta.</span><span class="en">“You can”, “wait” or “not now”, with the reason and how much is missing.</span></p></div>
+    <div><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2A23A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+      <h3><span class="es">Diciembre, primas y sorpresas</span><span class="en">Holidays, bonuses and surprises</span></h3>
+      <p><span class="es">Anota los gastos de temporada y los imprevistos; cuentan en tu proyección del mes siguiente.</span><span class="en">Add seasonal costs and surprises; they count in next month's forecast.</span></p></div>
+    <div><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2A23A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div>
+      <h3><span class="es">Solo tuya</span><span class="en">Only yours</span></h3>
+      <p><span class="es">Cada familia tiene su espacio privado, con su apellido, sus nombres y sus fotos.</span><span class="en">Each family has its own private space, with its name, names and photos.</span></p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span class="es">Listo en tres pasos</span><span class="en">Ready in three steps</span></h2>
+  <p class="sub"><span class="es">Menos de cinco minutos para ver tu primer veredicto.</span><span class="en">Under five minutes to see your first verdict.</span></p>
+  <ol class="steps">
+    <li><b><span class="es">Crea tu cuenta</span><span class="en">Create your account</span></b><span><span class="es">Con tu correo y una clave. Sin tarjeta.</span><span class="en">With your email and a password. No card.</span></span></li>
+    <li><b><span class="es">Escribe tus números</span><span class="en">Type your numbers</span></b><span><span class="es">Cuánto tienes hoy, lo que entra y lo que pagas cada mes.</span><span class="en">What you have today, what comes in and what you pay each month.</span></span></li>
+    <li><b><span class="es">Decide con calma</span><span class="en">Decide with confidence</span></b><span><span class="es">Antes de cada compra grande, pregúntale a IkoBal.</span><span class="en">Before every big purchase, ask IkoBal.</span></span></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="es">Ponla en la pantalla de tu celular</span><span class="en">Put it on your phone's home screen</span></h2>
+  <p class="sub"><span class="es">No hay que descargar nada de una tienda. Se instala desde el navegador y abre como una app.</span><span class="en">There is nothing to download from a store. Install it from the browser and it opens like an app.</span></p>
+  <div class="phones">
+    <div class="card"><h3>iPhone</h3><ol>
+      <li><span class="es">Abre IkoBal en <b>Safari</b>.</span><span class="en">Open IkoBal in <b>Safari</b>.</span></li>
+      <li><span class="es">Toca <b>Compartir</b> (el cuadro con la flecha).</span><span class="en">Tap <b>Share</b> (the square with an arrow).</span></li>
+      <li><span class="es">Elige <b>Agregar a pantalla de inicio</b>.</span><span class="en">Choose <b>Add to Home Screen</b>.</span></li></ol></div>
+    <div class="card"><h3>Android</h3><ol>
+      <li><span class="es">Abre IkoBal en <b>Chrome</b>.</span><span class="en">Open IkoBal in <b>Chrome</b>.</span></li>
+      <li><span class="es">Toca el menú <b>⋮</b>.</span><span class="en">Tap the <b>⋮</b> menu.</span></li>
+      <li><span class="es">Elige <b>Instalar app</b>.</span><span class="en">Choose <b>Install app</b>.</span></li></ol></div>
+  </div>
+</div></section>
+
+<section class="privacy"><div class="wrap">
+  <h2><span class="es">Tus números son tuyos</span><span class="en">Your numbers are yours</span></h2>
+  <p class="sub"><span class="es">No pedimos datos del banco, no vendemos información y no hay publicidad. Puedes exportar tus datos o borrar tu cuenta cuando quieras. <a href="privacy.html">Política de privacidad</a> · <a href="terms.html">Términos</a></span><span class="en">We never ask for bank details, we don't sell information and there are no ads. You can export your data or delete your account anytime. <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></span></p>
+  <a class="cta" href="./"><span class="es">Empezar gratis</span><span class="en">Start for free</span></a>
+</div></section>
+
+<footer><div class="wrap"><span>© 2026 IkoBal</span><span><a href="privacy.html"><span class="es">Privacidad</span><span class="en">Privacy</span></a> · <a href="terms.html"><span class="es">Términos</span><span class="en">Terms</span></a> · <a href="./"><span class="es">Entrar</span><span class="en">Sign in</span></a></span></div></footer>
+
+<script>
+(function(){
+  var d=document.documentElement,l=null;
+  try{l=localStorage.getItem('ikobal-lang')}catch(e){}
+  if(!l)l=(navigator.language||'es').slice(0,2)==='en'?'en':'es';
+  var cash=document.getElementById('cash'),price=document.getElementById('price'),v=document.getElementById('v');
+  function num(s){return parseInt(String(s).replace(/[^\d]/g,''),10)||0}
+  function fmt(n){return n.toLocaleString(d.lang==='en'?'en-US':'es-CO')}
+  function live(el){var n=num(el.value);el.value=n?fmt(n):''}
+  function T(es,en){return d.lang==='en'?en:es}
+  function calc(){
+    var c=num(cash.value),p=num(price.value),h;
+    if(!p){v.className='verdict v-idle';v.innerHTML='<b>'+T('Escribe un precio','Type a price')+'</b>';return}
+    var need=p*2,ratio=c/p,pct=Math.max(0,Math.min(100,ratio/2*100));
+    if(c>=need){v.className='verdict v-good';h='<b>'+T('Puedes comprarlo','You can buy it')+'</b>'+T('Después de comprar te quedan '+fmt(c-p)+', más que suficiente.','After buying you still have '+fmt(c-p)+', comfortably enough.')}
+    else if(c>=p){v.className='verdict v-warn';h='<b>'+T('Mejor espera','Better wait')+'</b>'+T('Alcanza, pero te quedarías con poco. Para estar tranquilo necesitas '+fmt(need)+' y te faltan '+fmt(need-c)+'.','You could pay, but you would be left with little. To be safe you need '+fmt(need)+' and you are '+fmt(need-c)+' short.')}
+    else{v.className='verdict v-bad';h='<b>'+T('No por ahora','Not now')+'</b>'+T('Este mes no alcanza. Te faltan '+fmt(p-c)+' solo para pagarlo.','It does not fit this month. You are '+fmt(p-c)+' short just to pay for it.')}
+    v.innerHTML=h+'<div class="meter" aria-hidden="true"><i style="width:'+pct+'%"></i></div>';
+  }
+  function setLang(x){d.lang=x;document.getElementById('lg').textContent=x==='es'?'ES · en':'EN · es';try{localStorage.setItem('ikobal-lang',x)}catch(e){}live(cash);live(price);calc()}
+  [cash,price].forEach(function(e){e.addEventListener('input',function(){live(e);calc()})});
+  document.getElementById('lg').onclick=function(){setLang(d.lang==='es'?'en':'es')};
+  setLang(l);
+})();
+</script>
+</body>
+</html>

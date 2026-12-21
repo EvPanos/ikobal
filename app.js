@@ -1466,6 +1466,29 @@
       };
       rd.readAsText(f);
     });
+    /* delete my account: wipes my data, then the sign-in itself */
+    var delPass = mk(L('Your password, to confirm', 'Tu clave, para confirmar'));
+    var delBtn = h('button', { class: 'ghost', type: 'button', style: 'color:var(--bad);border-color:var(--bad)', text: L('Delete my account and all my data', 'Borrar mi cuenta y todos mis datos') });
+    delBtn.addEventListener('click', function () {
+      if (!u) { say(L('Sign in again first.', 'Ingresa de nuevo primero.'), true); return; }
+      if (!delPass.value) { say(L('Type your password in the box above the delete button.', 'Escribe tu clave en la casilla sobre el botón de borrar.'), true); return; }
+      if (!window.confirm(L('Delete this account and ALL its data? This cannot be undone.', '¿Borrar esta cuenta y TODOS sus datos? No se puede deshacer.'))) return;
+      delBtn.disabled = true; say(L('Deleting…', 'Borrando…'));
+      var uid = u.uid, root = 'users/' + uid + '/', cols = COLS.concat(['config']);
+      u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(email, delPass.value)).then(function () {
+        return Promise.all(cols.map(function (c) { return state.db.collection(root + c).get(); }));
+      }).then(function (snaps) {
+        var refs = []; snaps.forEach(function (q) { q.forEach(function (d) { refs.push(d.ref); }); });
+        refs.push(state.db.doc('users/' + uid));
+        var chain = Promise.resolve();
+        for (var i = 0; i < refs.length; i += 400) (function (part) {
+          chain = chain.then(function () { var b = state.db.batch(); part.forEach(function (r) { b.delete(r); }); return b.commit(); });
+        })(refs.slice(i, i + 400));
+        return chain;
+      }).then(function () { return u.delete(); }).then(function () {
+        bg.remove(); toast(L('Your account and data were deleted.', 'Tu cuenta y tus datos fueron borrados.'));
+      }, function (e) { delBtn.disabled = false; say(authText(e), true); });
+    });
     var fam0 = state.family || {};
     var famIn = function (ph, v) { return h('input', { type: 'text', maxlength: '30', placeholder: ph, value: v || '', style: 'width:100%;margin:4px 0' }); };
     var fName = famIn(L('Family name, e.g. Fernández', 'Apellido de la familia, p. ej. Fernández'), fam0.familyName);
@@ -1487,6 +1510,8 @@
       h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('Change password', 'Cambiar la clave') }), cur, n1, n2, h('div', { class: 'acts', style: 'justify-content:flex-start' }, chg, showBtn, rst),
       h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('Change the email I sign in with', 'Cambiar el correo con el que ingreso') }), h('p', { class: 'muted small', style: 'margin:0', text: L('Uses the current password typed above. We send a link to the new email to confirm it.', 'Usa la clave actual escrita arriba. Enviamos un enlace al correo nuevo para confirmarlo.') }), newMail, h('div', { class: 'acts', style: 'justify-content:flex-start' }, mailBtn), msg,
       h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('My data', 'Mis datos') }), h('p', { class: 'muted small', style: 'margin:0', text: L('A backup file of your budget, decisions, log, goals and tasks. You can also use it to move everything to another account.', 'Un archivo de respaldo con tu presupuesto, decisiones, registro, metas y tareas. También sirve para pasar todo a otra cuenta.') }), h('div', { class: 'acts', style: 'justify-content:flex-start' }, expBtn, impBtn), impFile,
+      h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('Delete my account', 'Borrar mi cuenta') }), h('p', { class: 'muted small', style: 'margin:0', text: L('Erases your budget, decisions, log, goals, photos and your sign-in. It cannot be undone. Export your data first if you want a copy.', 'Borra tu presupuesto, decisiones, registro, metas, fotos y tu ingreso. No se puede deshacer. Exporta tus datos antes si quieres una copia.') }), delPass, h('div', { class: 'acts', style: 'justify-content:flex-start' }, delBtn),
+      h('p', { class: 'muted small', style: 'margin:12px 0 0' }, h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener', text: L('Privacy', 'Privacidad') }), ' · ', h('a', { href: 'terms.html', target: '_blank', rel: 'noopener', text: L('Terms', 'Términos') })),
       h('div', { class: 'acts' }, photoBtn, closeBtn));
     var bg = h('div', { class: 'modal-bg' }, card), prevFocus = document.activeElement;
     function close() { bg.remove(); document.removeEventListener('keydown', onKey, true); if (prevFocus && prevFocus.focus) prevFocus.focus(); }

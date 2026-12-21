@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of use · IkoBal</title><link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{--bg:#FFF6EA;--ink:#3A1F1A;--muted:#6B3F34;--line:#e8d5c4;--accent:#C4492A;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#15110f;--ink:#f3ebe6;--muted:#b3a199;--line:#3a2d27;--accent:#d9987a;--card:#1f1815}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+header a.b{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800}
+header img{width:34px;height:34px}button{font:inherit;background:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:28px 20px 60px}h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px}
+p,li{margin:6px 0}.muted{color:var(--muted);font-size:14px}a{color:var(--accent)}[lang=en] .es,[lang=es] .en{display:none}
+</style></head><body>
+<header><a class="b" href="./"><img src="logo.svg" alt="">IkoBal</a><button id="lg" type="button">EN · es</button></header>
+<main>
+<h1><span class="en">Terms of use</span><span class="es">Términos de uso</span></h1>
+<p class="muted"><span class="en">Last updated: December 20, 2026</span><span class="es">Última actualización: 20 de diciembre de 2026</span></p>
+<h2><span class="en">The service</span><span class="es">El servicio</span></h2>
+<div class="en"><p>IkoBal helps a family decide what it can afford. It is free for now. A paid plan may be added later; we will tell you first and you will not be charged without agreeing.</p></div><div class="es"><p>IkoBal ayuda a una familia a decidir qué puede comprar. Por ahora es gratis. Más adelante puede haber un plan de pago; te avisaremos primero y no se te cobrará sin tu aceptación.</p></div>
+<h2><span class="en">Not financial advice</span><span class="es">No es asesoría financiera</span></h2>
+<div class="en"><p>IkoBal is a calculator and organizer. Its verdicts (“you can buy”, “wait”) follow the numbers and the rule you set. They are not financial, tax, investment or legal advice. You decide, and you are responsible for your decisions and for the accuracy of what you type.</p></div><div class="es"><p>IkoBal es una calculadora y un organizador. Sus veredictos (“puedes comprar”, “espera”) siguen los números y la regla que tú defines. No son asesoría financiera, tributaria, de inversión ni legal. Tú decides y eres responsable de tus decisiones y de que lo que escribes sea correcto.</p></div>
+<h2><span class="en">Your account</span><span class="es">Tu cuenta</span></h2>
+<div class="en"><p>Keep your password safe. You are responsible for what happens under your account. Use the app lawfully and do not try to access other people's data or break the service.</p></div><div class="es"><p>Cuida tu clave. Eres responsable de lo que ocurra con tu cuenta. Usa la app de forma legal y no intentes acceder a datos de otras personas ni dañar el servicio.</p></div>
+<h2><span class="en">Availability and liability</span><span class="es">Disponibilidad y responsabilidad</span></h2>
+<div class="en"><p>The service is provided “as is”, without guarantees. We try to keep it running and your data safe, but it can fail or change, so export a backup from time to time. To the extent the law allows, we are not liable for losses that come from using the app or from not being able to use it.</p></div><div class="es"><p>El servicio se ofrece “tal cual”, sin garantías. Nos esforzamos por mantenerlo activo y tus datos seguros, pero puede fallar o cambiar, así que exporta una copia de vez en cuando. En lo que la ley permita, no respondemos por pérdidas derivadas de usar la app o de no poder usarla.</p></div>
+<h2><span class="en">Ending your use</span><span class="es">Terminar el uso</span></h2>
+<div class="en"><p>You can delete your account at any time from My account. We may suspend accounts that abuse the service. We may change these terms; the date above shows the latest version, and using the app after a change means you accept it.</p></div><div class="es"><p>Puedes borrar tu cuenta cuando quieras desde Mi cuenta. Podemos suspender cuentas que abusen del servicio. Podemos cambiar estos términos; la fecha de arriba muestra la última versión y seguir usando la app después de un cambio significa que lo aceptas.</p></div>
+<h2><span class="en">Law and contact</span><span class="es">Ley y contacto</span></h2>
+<div class="en"><p>These terms follow the laws of Colombia. Contact: <a href='mailto:evpanos1972@gmail.com'>evpanos1972@gmail.com</a>. See also the <a href='privacy.html'>privacy policy</a>.</p></div><div class="es"><p>Estos términos se rigen por las leyes de Colombia. Contacto: <a href='mailto:evpanos1972@gmail.com'>evpanos1972@gmail.com</a>. Mira también la <a href='privacy.html'>política de privacidad</a>.</p></div>
+
+<p class="muted" style="margin-top:32px"><a href="./">← IkoBal</a> · <a href="privacy.html">Privacy / Privacidad</a> · <a href="terms.html">Terms / Términos</a></p>
+</main>
+<script>
+(function(){var d=document.documentElement,l=null;try{l=localStorage.getItem('ikobal-lang')}catch(e){}
+if(!l)l=(navigator.language||'es').slice(0,2)==='en'?'en':'es';
+function set(x){d.lang=x;document.getElementById('lg').textContent=x==='es'?'ES · en':'EN · es';try{localStorage.setItem('ikobal-lang',x)}catch(e){}}
+set(l);document.getElementById('lg').onclick=function(){set(d.lang==='es'?'en':'es')};})();
+</script></body></html>
