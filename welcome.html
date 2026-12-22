@@ -23,8 +23,9 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 .brand{display:flex;align-items:center;gap:10px;color:var(--cream);text-decoration:none;font-weight:900;font-size:20px}
 .brand img{width:38px;height:38px}
 .lg{font:inherit;font-weight:700;background:none;color:var(--cream);border:1px solid rgba(255,246,234,.4);border-radius:10px;padding:6px 12px;cursor:pointer}
-.hero{background:var(--cacao);color:var(--cream);position:relative;overflow:hidden;padding:120px 0 290px}
-.hero:before{content:"";position:absolute;left:50%;bottom:-340px;width:600px;height:600px;margin-left:-300px;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 46%,rgba(242,162,58,.35) 47% 62%,rgba(232,100,60,.18) 63% 78%,transparent 79%)}
+.hero{background:var(--cacao);color:var(--cream);position:relative;overflow:hidden;padding:120px 0 124px}
+.hero:before{content:"";position:absolute;left:50%;bottom:-200px;width:820px;height:820px;margin-left:-410px;border-radius:50%;background:radial-gradient(circle,rgba(242,162,58,.30) 0,rgba(232,100,60,.12) 45%,transparent 70%)}
+.hero .house{display:block;width:380px;max-width:80%;height:auto;margin:48px auto 0}
 .hero .wrap{position:relative;z-index:2;text-align:center}
 .hero h1{font-size:clamp(40px,8vw,76px);line-height:1.02;margin:0 0 18px;font-weight:900;letter-spacing:-.02em}
 .hero p.lead{font-size:clamp(18px,2.6vw,22px);max-width:34em;margin:0 auto 28px;color:#f3dcc4}
@@ -62,7 +63,7 @@ h2{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 10px;font-weight:9
 .privacy{background:var(--cacao);color:var(--cream)}.privacy .sub{color:#e8c9a8}.privacy a{color:var(--sun)}.privacy a.cta{color:var(--cacao)}
 footer{padding:30px 0;font-size:14px;color:var(--soft)}footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 .en{display:none}html[lang=en] .en{display:revert}html[lang=en] .es{display:none}
-@media(max-width:760px){.try .grid,.three,.steps,.phones{grid-template-columns:1fr}.cta.alt{margin:12px 0 0}.hero{padding:100px 0 270px}section{padding:52px 0}}
+@media(max-width:760px){.try .grid,.three,.steps,.phones{grid-template-columns:1fr}.cta.alt{margin:12px 0 0}.hero{padding:100px 0 124px}.hero .house{width:280px;margin-top:40px}section{padding:52px 0}}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </style>
 </head>
@@ -72,12 +73,14 @@ footer{padding:30px 0;font-size:14px;color:var(--soft)}footer .wrap{display:flex
   <button class="lg" id="lg" type="button" aria-label="Idioma / Language">ES · en</button>
 </div></header>
 
-<div class="hero"><div class="wrap">
+<div class="hero">
+<div class="wrap">
   <h1><span class="es">La casa<br>en equilibrio</span><span class="en">The home<br>in balance</span></h1>
   <p class="lead"><span class="es">Antes de comprar algo grande, mira si tu familia puede pagarlo sin romper el mes. Gratis, privada y en tu idioma.</span><span class="en">Before you buy something big, see if your family can afford it without breaking the month. Free, private and in your language.</span></p>
   <a class="cta" href="./"><span class="es">Crear mi cuenta gratis</span><span class="en">Create my free account</span></a>
   <a class="cta alt" href="#probar"><span class="es">Probarlo ahora</span><span class="en">Try it now</span></a>
-  <div class="free"><span class="es">Sin tarjeta. Funciona en el celular y en el computador.</span><span class="en">No card needed. Works on phone and computer.</span></div>
+  <div class="free"><span class="es">Pruébalo gratis. Funciona en el celular y en el computador.</span><span class="en">Try it free. Works on phone and computer.</span></div>
+<svg class="house" viewBox="3 5 114 105" aria-hidden="true" focusable="false"><path d="M14 58 L60 16 L106 58" fill="none" stroke="#E8643C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="93.8" cy="75" r="3.6" fill="#F2A23A"/><circle cx="79.5" cy="60.7" r="3.6" fill="#F2A23A"/><circle cx="60" cy="55.5" r="3.6" fill="#F2A23A"/><circle cx="40.5" cy="60.7" r="3.6" fill="#F2A23A"/><circle cx="26.2" cy="75" r="3.6" fill="#F2A23A"/><path d="M34 94.5 A26 26 0 0 1 86 94.5 Z" fill="#F2A23A"/><circle cx="22" cy="90" r="6.5" fill="#E8643C"/><circle cx="98" cy="90" r="6.5" fill="#E8643C"/><line x1="18" y1="99" x2="102" y2="99" stroke="#E8643C" stroke-width="9" stroke-linecap="round"/></svg>
 </div></div>
 
 <section class="try" id="probar"><div class="wrap"><div class="card"><div class="grid">
@@ -112,7 +115,7 @@ footer{padding:30px 0;font-size:14px;color:var(--soft)}footer .wrap{display:flex
   <h2><span class="es">Listo en tres pasos</span><span class="en">Ready in three steps</span></h2>
   <p class="sub"><span class="es">Menos de cinco minutos para ver tu primer veredicto.</span><span class="en">Under five minutes to see your first verdict.</span></p>
   <ol class="steps">
-    <li><b><span class="es">Crea tu cuenta</span><span class="en">Create your account</span></b><span><span class="es">Con tu correo y una clave. Sin tarjeta.</span><span class="en">With your email and a password. No card.</span></span></li>
+    <li><b><span class="es">Crea tu cuenta</span><span class="en">Create your account</span></b><span><span class="es">Con tu correo y una clave.</span><span class="en">With your email and a password.</span></span></li>
     <li><b><span class="es">Escribe tus números</span><span class="en">Type your numbers</span></b><span><span class="es">Cuánto tienes hoy, lo que entra y lo que pagas cada mes.</span><span class="en">What you have today, what comes in and what you pay each month.</span></span></li>
     <li><b><span class="es">Decide con calma</span><span class="en">Decide with confidence</span></b><span><span class="es">Antes de cada compra grande, pregúntale a IkoBal.</span><span class="en">Before every big purchase, ask IkoBal.</span></span></li>
   </ol>
