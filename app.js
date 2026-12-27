@@ -627,16 +627,35 @@
   function aliasBoost(text, name, isDec) {
     var b = 0; ALIASES.forEach(function (a) { var re = isDec ? a.decs : a.items; if (re && a.t.test(text) && re.test(name) && !(a.not && a.not.test(name))) b = Math.max(b, 2); }); return b;
   }
-  function unassigned() {
-    var c = state.calc; if (!c) return [];
+  function unassignedRaw(c, arr) {
+    if (!c) return [];
     var d = new Date(), st = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), out = [];
-    state.log.forEach(function (e) {
+    arr.forEach(function (e) {
       if (e.kind === 'income' || e.at < st || e.extra || e.decId) return;
       var rw = e.itemId && c.rows[e.itemId];
       if (rw && (e.kind === 'bill' || rw.base > 0.5)) return;
       out.push(e);
     });
     return out.sort(function (a, b) { return b.at - a.at; });
+  }
+  // best guess of where a payment belongs: by name/alias, and if two planned purchases fit, the one whose cost equals the payment
+  function guessLink(e) {
+    var p = parseQuick(e.note || '');
+    if (p.dec) return { decId: p.dec, itemId: '', kind: 'spend' };
+    if (p.item) return { itemId: p.item, decId: '' };
+    var occ = /^(navidad|christmas|xmas|cumpleanos|birthday|diciembre|december|enero|january|ano|nuevo|year|regalo|regalos|gift|gifts)$/;
+    var tw = words(e.note || '').filter(function (w) { return !occ.test(w); }), hit = [];
+    ((state.calc && state.calc.decs) || []).forEach(function (x) {
+      var d = x.d; if (!d || d.status === 'bought' || d.type === 'monthly' || d.outcome === 'drop') return;
+      var dw = words(nm(d.name) + ' ' + (d.name && d.name.en || '') + ' ' + (d.name && d.name.es || ''));
+      if (tw.some(function (w) { return dw.indexOf(w) >= 0; }) && Math.abs((x.cop || 0) - (e.cop || 0)) < 1) hit.push(d.id);
+    });
+    if (hit.length === 1) return { decId: hit[0], itemId: '', kind: 'spend' };
+    return null;
+  }
+  function unassigned() {
+    var a = state.auto || {};
+    return unassignedRaw(state.calc, Array.from(state.log.values())).filter(function (e) { return !a[e.id]; });
   }
   function openLinkPicker(list) {
     if (!list || !list.length || document.querySelector('.link-picker')) return;
@@ -650,7 +669,7 @@
     }
     list.forEach(function (e) {
       var sel = h('select', { 'aria-label': e.note || '' }); opts(sel);
-      var g = e.note ? parseQuick(e.note) : {}; var guess = g.dec ? 'd:' + g.dec : (g.item ? 'i:' + g.item : '');
+      var g = (e.note && guessLink(e)) || {}; var guess = g.decId ? 'd:' + g.decId : (g.itemId ? 'i:' + g.itemId : '');
       sel.value = guess; if (sel.value !== guess) sel.value = '';
       rowsEl.push({ e: e, sel: sel });
     });
@@ -677,11 +696,20 @@
     document.body.append(bg); setTimeout(function () { var f = rowsEl[0].sel; if (f && f.focus) f.focus(); }, 30);
   }
   function unassignedCard() {
-    var u = unassigned(); if (!u.length) return null;
-    var tot = 0; u.forEach(function (e) { tot += e.cop || 0; });
-    var b = h('button', { class: 'btn', type: 'button', text: L('Assign them to the plan →', 'Asignarlos al plan →') }); b.addEventListener('click', function () { openLinkPicker(u); });
-    return h('div', { class: 'card', style: 'margin:12px 0;border-left:4px solid var(--accent,#C4492A)' },
-      h('p', { style: 'margin:0 0 8px', text: L('⚠ ' + u.length + ' payment(s) (' + fmt(tot) + ') are not assigned to the plan. Until you assign them they count as extra spending and lower the month-end balance.', '⚠ ' + u.length + ' pago(s) (' + fmt(tot) + ') no están asignados al plan. Mientras no los asignes, cuentan como gasto extra y bajan el balance de fin de mes.') }), b);
+    var u = unassigned(), a = state.auto || {}, na = Object.keys(a).length;
+    if (!u.length && !na) return null;
+    var box = h('div', { class: 'card', style: 'margin:12px 0;border-left:4px solid ' + (u.length ? 'var(--accent,#C4492A)' : '#7aa874') });
+    if (u.length) {
+      var tot = 0; u.forEach(function (e) { tot += e.cop || 0; });
+      var b = h('button', { class: 'btn', type: 'button', text: L('Move them to a line →', 'Moverlos a una línea →') }); b.addEventListener('click', function () { openLinkPicker(u); });
+      box.append(h('p', { style: 'margin:0 0 8px', text: L(u.length + ' payment(s) (' + fmt(tot) + ') do not match anything in the plan, so they count as extra spending. If one belongs to a budget line, you can move it.', u.length + ' pago(s) (' + fmt(tot) + ') no coinciden con nada del plan, por eso cuentan como gasto extra. Si alguno es de una línea del presupuesto, puedes moverlo.') }), b);
+    }
+    if (na) {
+      var all = []; state.log.forEach(function (e) { if (a[e.id]) all.push(e); });
+      var b2 = h('button', { class: 'btn sec', type: 'button', text: L('Review where they went', 'Revisar a dónde fueron') }); b2.addEventListener('click', function () { openLinkPicker(all.sort(function (x, y) { return y.at - x.at; })); });
+      box.append(h('p', { style: 'margin:' + (u.length ? '12px' : '0') + ' 0 8px', text: L('✓ ' + na + ' payment(s) were matched to the plan automatically and are counted inside their budget line or planned purchase.', '✓ ' + na + ' pago(s) se cruzaron solos con el plan y se cuentan dentro de su línea del presupuesto o compra planeada.') }), b2);
+    }
+    return box;
   }
   function parseQuick(text) {
     var out = { kind: 'spend', amt: '', cur: 'COP', note: text.trim(), item: '', dec: '' };
@@ -693,6 +721,7 @@
       var iw = words(nm(it.name) + ' ' + (it.name && it.name.en || '') + ' ' + (it.name && it.name.es || '')), sc = 0;
       tw.forEach(function (w) { if (iw.indexOf(w) >= 0) sc++; });
       sc += aliasBoost(text, nm(it.name) + ' ' + (it.name && it.name.en || '') + ' ' + (it.name && it.name.es || ''), false);
+      if (sc > 0 && state.calc && state.calc.rows && state.calc.rows[it.id] && state.calc.rows[it.id].base > 0.5) sc += 0.5; // tie-break: a line that really has budget wins over an empty one
       if (sc > best) { second = best; best = sc; bestId = it.id; } else if (sc > second) second = sc;
     });
     // planned purchases (sofa, watch...) are not budget lines: if the text fits one of them as well or better, do not force a budget line
@@ -754,7 +783,7 @@
       if (kd === 'spend' && !did && !limitGate(v * f)) return;
       var eid = newId('e'), pickE = (kd !== 'income' && !iid && !did) ? { id: eid, at: at, kind: kd, cop: v * f, note: note.value.trim() } : null;
       save('log/' + eid, { at: at, kind: kd, amount: v, cur: cur.value, cop: v * f, note: note.value.trim(), itemId: iid, decId: did }, 'set');
-      if (pickE) setTimeout(function () { openLinkPicker([pickE]); }, 350);
+      if (pickE && !guessLink(pickE)) setTimeout(function () { toast(L('Counted as extra spending: it does not match anything in the plan. You can change it with ✎ in the Log.', 'Se contó como gasto extra: no coincide con nada del plan. Puedes cambiarlo con ✎ en el Registro.'), 5000); }, 400);
       if (kd === 'spend' && !did) limitAfter(v * f);
       var dx = did && c.decs.filter(function (z) { return z.d.id === did; })[0];
       if (dx) { var dl0 = Math.max(0, dx.cop - v * f); toast(dl0 <= 0.5 ? L('✓ Paid: ', '✓ Pagada: ') + nm(dx.d.name) : nm(dx.d.name) + L(': still to pay ', ': falta por pagar ') + fmt(dl0)); }
@@ -1311,6 +1340,10 @@
             h('div', { class: 'big' }, fmt(c.maxPurchase), h('span', { class: 'unit', text: 'COP' })),
             h('div', { class: 'status-line' }, h('span', { class: 'chip ' + (c.maxPurchase > 0 ? 'good' : 'bad'), text: c.maxPurchase > 0 ? L('Passes the rule', 'Pasa la regla') : L('No new purchases', 'Sin compras nuevas') }),
               h('span', { class: 'muted small', text: L('Rule: keep at least ' + mult + '× the cost.', 'Regla: quedar con al menos ' + mult + '× el costo.') })),
+            (c.real >= 0 ? h('div', { style: 'margin:10px 0 0' },
+              h('div', { class: 'crow' }, h('span', { text: L('Today you can buy up to (' + (mult === 2 ? 'half' : '1/' + mult) + ' of today\'s balance)', 'Hoy puedes comprar hasta (la ' + (mult === 2 ? 'mitad' : '1/' + mult) + ' de tu balance de hoy)') }), h('span', { class: 'mono', text: fmt(c.maxToday) })),
+              h('div', { class: 'crow' }, h('span', { text: L('Up to month-end, in total', 'Hasta fin de mes, en total') }), h('span', { class: 'mono', text: fmt(c.maxMonth) })),
+              h('p', { class: 'muted small', style: 'margin:6px 0 0', text: L('The big number is the smaller of the two: you cannot spend today what only arrives later in the month.', 'El número grande es el menor de los dos: hoy no puedes gastar lo que llega más adelante en el mes.') })) : null),
             (c.real < 0 ? h('p', { class: 'muted small', style: 'margin:8px 0 0', text: L('This month is in the red, so no new purchases yet.', 'Este mes está en rojo, así que todavía no se aprueban compras nuevas.') }) : null), h('p', { style: 'margin:10px 0 0' }, h('a', { href: '#decide', class: 'link', text: L('Check a purchase →', 'Revisar una compra →') })))));
         // prediction for next month
         (function () {
@@ -2117,9 +2150,17 @@
     if (state.rates) { state.cfg.usd = state.rates.usd; state.cfg.eur = state.rates.eur; }
     var items = Array.from(state.items.values()).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
     var decs = Array.from(state.decs.values()).sort(function (a, b) { return (a.boughtAt || 0) - (b.boughtAt || 0) || a.id.localeCompare(b.id); });
-    state.calc = BL.compute(state.cfg, items, decs, Array.from(state.log.values()), Date.now());
+    var logArr = Array.from(state.log.values());
+    state.calc = BL.compute(state.cfg, items, decs, logArr, Date.now());
+    // every payment is crossed with the plan on its own: what has a clear match is counted inside that line or planned purchase (nothing is written to the data)
+    var amap = {}, any = false;
+    unassignedRaw(state.calc, logArr).forEach(function (e) { var g = guessLink(e); if (g) { amap[e.id] = g; any = true; } });
+    state.auto = amap;
+    if (any) { logArr = logArr.map(function (e) { return amap[e.id] ? Object.assign({}, e, amap[e.id]) : e; }); state.calc = BL.compute(state.cfg, items, decs, logArr, Date.now()); }
+    // the biggest purchase cannot be more than the money available today, nor more than the month-end rule allows
+    state.calc.maxMonth = state.calc.maxPurchase; state.calc.maxToday = Math.max(0, todayBalNow()) / (state.calc.mult || 2); state.calc.maxPurchase = Math.min(state.calc.maxMonth, state.calc.maxToday);
     window.__helpState = state;
-    window.__pm = { quickAmt: quickAmt, buyName: buyName, evalBuy: evalBuy, buyNow: buyNow, buyLater: buyLater };
+    window.__pm = { guessLink: guessLink, parseQuick: parseQuick, quickAmt: quickAmt, buyName: buyName, evalBuy: evalBuy, buyNow: buyNow, buyLater: buyLater };
     if (!built) buildAll();
     Object.keys(views).forEach(function (k) { views[k].sync(); });
     syncUI();
