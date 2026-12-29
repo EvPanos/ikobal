@@ -1,7 +1,7 @@
 {
   "name": "IkoBal",
   "short_name": "IkoBal",
-  "description": "La casa en equilibrio",
+  "description": "La casa en balance",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FFF6EA",

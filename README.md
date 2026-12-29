@@ -1,4 +1,4 @@
-# IkoBal · La casa en equilibrio
+# IkoBal · La casa en balance
 
 Cerebro de plata para cada familia. Sitio estático (GitHub Pages) + Firebase (ingreso y base de datos).
 Cada persona crea su cuenta y tiene su espacio privado. Nadie puede leer los números de otra persona.

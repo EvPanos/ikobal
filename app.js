@@ -260,7 +260,7 @@
       var tc2 = convertInput(tCost.value + ' ' + tCur.value, 'COP').v; tHint.textContent = (tCur.value !== 'COP' && typeof tc2 === 'number' && !isNaN(tc2) && tc2) ? '≈ ' + fmt(tc2) + ' COP' : '';
       if (!state.calc || v === null || isNaN(v) || v <= 0) { if (tCost.value.trim()) result.append(h('p', { class: 'muted small', text: L('Type a cost, like 800000 or 800k.', 'Escribe un costo, como 800000 u 800k.') })); return; }
       var c = state.calc, cop = v * BL.costFactor(tCur.value, c.r);
-      var r = BL.verdict(cop, tType.value, 'plan', c.available, c.mult, c.sel.balNow);
+      var r = BL.verdict(cop, tType.value, 'plan', c.available, c.mult, c.sel.balNow); mark('decide');
       var cls = r.code === 'A' ? 'good' : r.code === 'W' ? 'warn' : 'bad';
       result.append(h('div', { class: 'result ' + cls }, chip(r.code), h('div', { class: 'msg', text: decMsg(r, tType.value, c.mult) }),
         h('span', { class: 'mono small', text: L('Needs ', 'Necesita ') + fmt(r.need) + ' COP ' + L('in cash', 'en efectivo') })));
@@ -862,7 +862,7 @@
     if (SR) {
       mic.hidden = false;
       var rec = new SR(); rec.interimResults = false; rec.maxAlternatives = 1;
-      rec.onresult = function (e) { var t = e.results[0][0].transcript; q.value = (q.value ? q.value + ' ' : '') + t; pull(); doFill(); };
+      rec.onresult = function (e) { mark('voice'); var t = e.results[0][0].transcript; q.value = (q.value ? q.value + ' ' : '') + t; pull(); doFill(); };
       rec.onstart = function () { mic.setAttribute('aria-pressed', 'true'); };
       rec.onend = function () { mic.setAttribute('aria-pressed', 'false'); };
       rec.onerror = function () { mic.setAttribute('aria-pressed', 'false'); toast(L('Microphone not available.', 'Micrófono no disponible.')); };
@@ -1840,15 +1840,18 @@
         msg.textContent = er && er.code === 'auth/user-not-found' ? L('There is no account with ' + e + '. Check the spelling, or tap Create account.', 'No existe una cuenta con ' + e + '. Revisa que esté bien escrito, o toca Crear cuenta.') : authText(er);
       });
     }
+    var mk = h('input', { type: 'checkbox', id: 'a-mk' });
+    var mkRow = h('label', { for: 'a-mk', class: 'small', style: 'display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;cursor:pointer' }, mk, h('span', { text: L('I want to receive tips and news from IkoBal by email (optional).', 'Quiero recibir consejos y novedades de IkoBal por correo (opcional).') }));
+    var legalP = h('p', { class: 'muted small', style: 'margin:8px 0 0' }, L('By creating an account you accept the ', 'Al crear tu cuenta aceptas los '), h('a', { href: 'terms.html', target: '_blank', rel: 'noopener', style: 'color:inherit;text-decoration:underline', text: L('Terms', 'Términos') }), L(' and the ', ' y la '), h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener', style: 'color:inherit;text-decoration:underline', text: L('Privacy policy', 'Política de privacidad') }), '.');
     var form = h('form', { class: 'auth-card' },
-      h('div', { class: 'auth-brand' }, h('span', { class: 'auth-logo', role: 'img', 'aria-label': 'IkoBal' }), h('div', { class: 'auth-title', text: 'IkoBal' }), h('div', { class: 'auth-sub', text: L('The home in balance', 'La casa en equilibrio') })),
+      h('div', { class: 'auth-brand' }, h('span', { class: 'auth-logo', role: 'img', 'aria-label': 'IkoBal' }), h('div', { class: 'auth-title', text: 'IkoBal' }), h('div', { class: 'auth-sub', text: L('The home in balance', 'La casa en balance') })),
       h('div', { class: 'seg', role: 'group' }, h('button', { type: 'button', 'aria-pressed': String(mode === 'in'), text: L('Sign in', 'Ingresar'), onclick: function () { showAuth('in'); } }), h('button', { type: 'button', 'aria-pressed': String(mode === 'up'), text: L('Create account', 'Crear cuenta'), onclick: function () { showAuth('up'); } })),
       mode === 'up' ? h('label', { class: 'f', for: 'a-name' }, L('Your name', 'Tu nombre'), nameI) : null,
-      h('label', { class: 'f', for: 'a-email' }, L('Email', 'Correo'), email), h('label', { class: 'f', for: 'a-pass' }, L('Password', 'Clave'), h('span', { class: 'pw' }, pass, h('button', { class: 'pw-eye', type: 'button', 'aria-label': L('Show password', 'Mostrar clave'), text: L('Show', 'Ver'), onclick: function (ev) { var b = ev.currentTarget, sh = pass.type === 'password'; pass.type = sh ? 'text' : 'password'; b.textContent = sh ? L('Hide', 'Ocultar') : L('Show', 'Ver'); } }))), msg, go,
-      mode === 'in' ? h('button', { class: 'link', type: 'button', text: L('Forgot my password', 'Olvidé mi clave'), onclick: function () { doReset(); } }) : h('p', { class: 'muted small', text: L('You can only create an account with an email that has been invited.', 'Solo puedes crear cuenta con un correo que haya sido invitado.') }));
+      h('label', { class: 'f', for: 'a-email' }, L('Email', 'Correo'), email), h('label', { class: 'f', for: 'a-pass' }, L('Password', 'Clave'), h('span', { class: 'pw' }, pass, h('button', { class: 'pw-eye', type: 'button', 'aria-label': L('Show password', 'Mostrar clave'), text: L('Show', 'Ver'), onclick: function (ev) { var b = ev.currentTarget, sh = pass.type === 'password'; pass.type = sh ? 'text' : 'password'; b.textContent = sh ? L('Hide', 'Ocultar') : L('Show', 'Ver'); } }))), mode === 'up' ? h('div', null, mkRow, legalP) : null, msg, go,
+      mode === 'in' ? h('button', { class: 'link', type: 'button', text: L('Forgot my password', 'Olvidé mi clave'), onclick: function () { doReset(); } }) : null);
     form.addEventListener('submit', function (ev) {
       ev.preventDefault(); msg.textContent = ''; go.disabled = true;
-      var p = mode === 'in' ? state.auth.signInWithEmailAndPassword(email.value.trim(), pass.value) : (function () { try { sessionStorage.setItem('pm_name', nameI.value.trim()); } catch (e) { } return state.auth.createUserWithEmailAndPassword(email.value.trim(), pass.value); })();
+      var p = mode === 'in' ? state.auth.signInWithEmailAndPassword(email.value.trim(), pass.value) : (function () { try { sessionStorage.setItem('pm_name', nameI.value.trim()); sessionStorage.setItem('pm_mk', mk.checked ? '1' : '0'); } catch (e) { } return state.auth.createUserWithEmailAndPassword(email.value.trim(), pass.value); })();
       p.catch(function (e) { msg.textContent = authText(e); go.disabled = false; });
     });
     $('#nav').replaceChildren(); document.body.classList.add('signed-out');
@@ -1873,7 +1876,7 @@
   function renderBrand() {
     var fnm = state.family && state.family.familyName, bn = $('#brand-name'), sub = document.querySelector('.brand-sub');
     if (bn) bn.textContent = 'IkoBal';
-    if (sub) sub.textContent = fnm ? L('Family ', 'Familia ') + fnm : L('The home in balance', 'La casa en equilibrio');
+    if (sub) sub.textContent = fnm ? L('Family ', 'Familia ') + fnm : L('The home in balance', 'La casa en balance');
     document.title = fnm ? 'IkoBal · ' + fnm : 'IkoBal';
   }
   function renderWho() {
@@ -1990,6 +1993,12 @@
       state.family = Object.assign({}, state.family, pr); save('config/family', pr, 'merge'); renderBrand(); if (views && views.panel) views.panel.sync(); toast(L('Family saved.', 'Familia guardada.'));
     });
     var famBox = h('div', null, h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('My family', 'Mi familia') }), h('p', { class: 'muted small', style: 'margin:0', text: L('The family name shows next to IkoBal and the names appear on the family picture. To add photos, tap each face on the Panel.', 'El apellido aparece junto a IkoBal y los nombres en el dibujo de la familia. Para poner fotos, toca cada cara en el Panel.') }), fName, fN.panos, fN.isa, fN.nico, fN.feta, h('div', { class: 'acts', style: 'justify-content:flex-start' }, famSave));
+    var mkChk = h('input', { type: 'checkbox', id: 'acct-mk' }); mkChk.checked = !!(state.profile && state.profile.marketingOk);
+    mkChk.addEventListener('change', function () {
+      var v = mkChk.checked, o = { marketingOk: v, consentAt: v ? Date.now() : 0 };
+      state.db.doc('users/' + state.user.uid).update(o).then(function () { Object.assign(state.profile, o); toast(v ? L('Done. We may send you tips and news.', 'Listo. Podremos enviarte consejos y novedades.') : L('Done. We will not send you tips or news.', 'Listo. No te enviaremos consejos ni novedades.')); }, function () { mkChk.checked = !v; toast(L('Could not save. Try again.', 'No se pudo guardar. Intenta de nuevo.')); });
+    });
+    var mkBox = h('div', null, h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('Tips and news', 'Consejos y novedades') }), h('label', { for: 'acct-mk', class: 'small', style: 'display:flex;gap:8px;align-items:flex-start;cursor:pointer' }, mkChk, h('span', { text: L('Send me tips and news from IkoBal by email. You can turn this off any time.', 'Quiero recibir consejos y novedades de IkoBal por correo. Puedes quitarlo cuando quieras.') })));
     var photoBtn = h('button', { class: 'ghost', type: 'button', text: L('Change my photo', 'Cambiar mi foto') });
     var closeBtn = h('button', { class: 'ghost', type: 'button', text: L('Close', 'Cerrar') });
     var role = L('Account holder', 'Titular de la cuenta');
@@ -1997,7 +2006,7 @@
       h('h2', { id: 'acct-title', text: L('My account', 'Mi cuenta') }),
       h('div', { class: 'crow' }, h('span', { text: L('Name', 'Nombre') }), h('span', { text: (state.profile && state.profile.name) || '' })),
       h('div', { class: 'crow' }, h('span', { text: L('Email to sign in', 'Correo para ingresar') }), h('b', { text: email })),
-      h('div', { class: 'crow' }, h('span', { text: L('Role', 'Rol') }), h('span', { text: role })), famBox,
+      h('div', { class: 'crow' }, h('span', { text: L('Role', 'Rol') }), h('span', { text: role })), famBox, mkBox,
       h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('Change password', 'Cambiar la clave') }), cur, n1, n2, h('div', { class: 'acts', style: 'justify-content:flex-start' }, chg, showBtn, rst),
       h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('Change the email I sign in with', 'Cambiar el correo con el que ingreso') }), h('p', { class: 'muted small', style: 'margin:0', text: L('Uses the current password typed above. We send a link to the new email to confirm it.', 'Usa la clave actual escrita arriba. Enviamos un enlace al correo nuevo para confirmarlo.') }), newMail, h('div', { class: 'acts', style: 'justify-content:flex-start' }, mailBtn), msg,
       h('h3', { style: 'margin:16px 0 4px;font-size:15px', text: L('My data', 'Mis datos') }), h('p', { class: 'muted small', style: 'margin:0', text: L('A backup file of your budget, decisions, log, goals and tasks. You can also use it to move everything to another account.', 'Un archivo de respaldo con tu presupuesto, decisiones, registro, metas y tareas. También sirve para pasar todo a otra cuenta.') }), h('div', { class: 'acts', style: 'justify-content:flex-start' }, expBtn, impBtn), impFile,
@@ -2150,6 +2159,7 @@
   }
   var pocketWrote = false;
   function refresh() {
+    try { syncActivity(); } catch (e) { }
     if (!state.profile) return;
     if (!state.need.every(function (k) { return state.ready[k]; })) return;
     if (!state.cfg) { if (!onboardShown) { onboardShown = true; built = false; buildNav(); $('#view').replaceChildren(buildOnboard(state.profile.role === 'owner')); } syncUI(); return; }
@@ -2206,12 +2216,38 @@
       state[{ items: 'items', decisions: 'decs', log: 'log', goals: 'goals', tasks: 'tasks', users: 'users', invites: 'invites' }[key]] = m; state.ready[key] = true; changed();
     }, fail));
   }
+  /* ---------- admin-visible signals: only who/when/what-was-used, never amounts or text the person enters ---------- */
+  var TZC = { 'America/Bogota': 'CO', 'America/Mexico_City': 'MX', 'America/Lima': 'PE', 'America/Santiago': 'CL', 'America/Argentina/Buenos_Aires': 'AR', 'America/Caracas': 'VE', 'America/Guayaquil': 'EC', 'America/Panama': 'PA', 'America/Montevideo': 'UY', 'America/La_Paz': 'BO', 'America/Asuncion': 'PY', 'America/Costa_Rica': 'CR', 'America/Santo_Domingo': 'DO', 'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Los_Angeles': 'US', 'Europe/Madrid': 'ES', 'Europe/Athens': 'GR' };
+  function guessCountry() {
+    try {
+      var ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+      for (var i = 0; i < ls.length; i++) { var m = /^[a-z]{2,3}[-_]([A-Za-z]{2})$/.exec(ls[i] || ''); if (m) return m[1].toUpperCase(); }
+      return TZC[Intl.DateTimeFormat().resolvedOptions().timeZone] || '';
+    } catch (e) { return ''; }
+  }
+  var ACT_KEYS = ['setup', 'budget', 'log', 'decide', 'voice', 'goals', 'family'];
+  function mark(key) {
+    if (!state.user || !state.profile) return;
+    var a = state.profile.activity || (state.profile.activity = {});
+    if (a[key]) return; a[key] = true;
+    var o = {}; o['activity.' + key] = true;
+    state.db.doc('users/' + state.user.uid).update(o).catch(function () { });
+  }
+  function syncActivity() {
+    if (!state.profile) return;
+    if (state.cfg) mark('setup'); if (state.items.size) mark('budget'); if (state.log.size) mark('log'); if (state.goals.size) mark('goals'); if (state.family && state.family.familyName) mark('family');
+  }
+  function touchSession(p) {
+    var u = { lastSeen: Date.now() }, ln = state.lang === 'es' ? 'es' : 'en', c = guessCountry();
+    if (p.lang !== ln) u.lang = ln; if (c && p.country !== c) u.country = c;
+    state.db.doc('users/' + state.user.uid).update(u).catch(function () { }); Object.assign(p, u);
+  }
   function loadProfile(user) {
-    var ref = state.db.doc('users/' + user.uid), name;
-    try { name = sessionStorage.getItem('pm_name'); } catch (e) { }
+    var ref = state.db.doc('users/' + user.uid), name, mkOk = false;
+    try { name = sessionStorage.getItem('pm_name'); mkOk = sessionStorage.getItem('pm_mk') === '1'; } catch (e) { }
     return ref.get().then(function (s) {
       if (s.exists) return s.data();
-      var base = { name: name || (user.email || '').split('@')[0], email: (user.email || '').toLowerCase(), createdAt: Date.now() };
+      var now = Date.now(), base = { name: name || (user.email || '').split('@')[0], email: (user.email || '').toLowerCase(), createdAt: now, lang: state.lang === 'es' ? 'es' : 'en', country: guessCountry(), marketingOk: mkOk, consentAt: mkOk ? now : 0, lastSeen: now, activity: {} };
       return ref.set(Object.assign({ role: 'adult' }, base)).then(function () { return Object.assign({ role: 'adult' }, base); });
     });
   }
@@ -2219,7 +2255,7 @@
     resetData(); state.user = user; noAccess = false; state.rates = null; ratesTried = 0; ratesBusy = false; setTimeout(function () { loadRates(true); }, 0);
     if (!user) { showAuth(); return; }
     loadProfile(user).then(function (p) {
-      state.profile = p;
+      state.profile = p; touchSession(p);
       try { var ue = (user.email || '').toLowerCase(); if (ue && p.email !== ue) { state.db.doc('users/' + user.uid).update({ email: ue }); p.email = ue; } } catch (e) { }
       var base = 'users/' + user.uid + '/';
       sub('cfg', state.db.doc(base + 'config/main'), true);

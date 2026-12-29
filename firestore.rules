@@ -4,21 +4,50 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
+    // Administrators are listed by hand in the Firebase console: collection "admins", one document per admin, document ID = that person's UID.
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 
-    // One profile per person. Nobody can read anyone else's profile.
+    // Fields allowed in a person's profile. No amounts, no text they type: only who, when, and yes/no marks of what they have used.
+    function profileOk(d) {
+      return d.keys().hasOnly(['name', 'role', 'email', 'createdAt', 'lang', 'country', 'marketingOk', 'consentAt', 'lastSeen', 'activity'])
+        && d.role == 'adult'
+        && d.name is string && d.name.size() <= 80
+        && (!('lang' in d) || d.lang in ['es', 'en'])
+        && (!('country' in d) || (d.country is string && d.country.size() <= 2))
+        && (!('marketingOk' in d) || d.marketingOk is bool)
+        && (!('consentAt' in d) || d.consentAt is number)
+        && (!('lastSeen' in d) || d.lastSeen is number)
+        && (!('activity' in d) || (d.activity is map && d.activity.keys().hasOnly(['setup', 'budget', 'log', 'decide', 'voice', 'goals', 'family'])));
+    }
+
+    // Admin list: a document with your UID in it makes you an admin. Nobody can write here from the app; you add admins in the console.
+    match /admins/{adminId} {
+      allow read: if signedIn() && request.auth.uid == adminId;
+      allow write: if false;
+    }
+
+    // Record of every time an admin opens the portal.
+    match /adminLog/{id} {
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['uid', 'email', 'at'])
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // One profile per person. Each person reads their own. Admins can read profiles (only this small document, never what is inside the person's private space below).
     match /users/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'role', 'email', 'createdAt'])
-        && request.resource.data.role == 'adult'
+        && profileOk(request.resource.data)
         && request.resource.data.email == myEmail();
       allow delete: if signedIn() && request.auth.uid == uid;
       allow update: if signedIn() && request.auth.uid == uid
+        && profileOk(request.resource.data)
         && request.resource.data.role == resource.data.role
-        && request.resource.data.keys().hasOnly(['name', 'role', 'email', 'createdAt']);
+        && request.resource.data.createdAt == resource.data.createdAt;
     }
 
-    // Everything a person enters (budget, cash, decisions, log, goals, tasks, family) is private to that person.
+    // Everything a person enters (budget, cash, decisions, log, goals, tasks, family, photos) is private to that person. Admins are NOT included here.
     match /users/{uid}/{sub=**} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
